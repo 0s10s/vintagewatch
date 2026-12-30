@@ -21,6 +21,7 @@
 
   const CATEGORIES = CFG.categories || ['فينتج', 'أنتيكة', 'بالة', 'كوبي ماستر'];
   const STATUS = { available: 'متوفرة', reserved: 'محجوزة', sold: 'مباعة' };
+  const GENDER_LABELS = { men: 'رجالي', women: 'نسائي' };
 
   const WA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.16-1.5A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.1 15.09l-.34-.2-3 .87.88-2.93-.22-.35A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 4.02c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.66 2.66 4.1 3.62 1.98.78 2.4.64 2.84.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.42-1.34-1.66-.14-.24-.02-.38.1-.5.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.76-1.8-.18-.42-.36-.42-.52-.42h-.46Z"/></svg>';
   const IG_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>';
@@ -259,6 +260,7 @@
     watches: [],
     settings: Object.assign({}, DEFAULT_SETTINGS),
     filter: 'all',
+    gender: 'all',
     search: '',
     sort: 'newest',
     loaded: false,
@@ -342,6 +344,8 @@
     const waNumber = digitsWa(s.whatsapp);
 
     setLink($('#headerWhats'), waHome, 'تواصل عبر واتساب');
+    setLink($('#floatWa'), waHome, 'تواصل عبر واتساب');
+    setLink($('#floatIg'), ig, 'تواصل عبر إنستغرام');
     const heroWhats = $('#heroWhats');
     if (heroWhats) {
       if (waHome) { heroWhats.hidden = false; heroWhats.setAttribute('href', waHome); }
@@ -444,6 +448,21 @@
     )).join('');
   }
 
+  function renderGenderChips() {
+    const box = $('#genderChips');
+    if (!box) return;
+    const count = g => state.watches.filter(w => (w.gender || '') === g).length;
+    const items = [
+      { id: 'all', label: 'الكل' },
+      { id: 'men', label: 'رجالي', count: count('men') },
+      { id: 'women', label: 'نسائي', count: count('women') }
+    ];
+    box.innerHTML = items.map(g => (
+      '<button type="button" class="chip gender-chip' + (state.gender === g.id ? ' active' : '') + '" data-gender="' + g.id + '" role="tab" aria-selected="' + (state.gender === g.id) + '">' + esc(g.label) +
+        (g.count !== undefined ? ' <span class="chip-count">' + g.count + '</span>' : '') + '</button>'
+    )).join('');
+  }
+
   /* ---------- Watch cards ---------- */
   function firstImage(w) {
     if (Array.isArray(w.images)) {
@@ -470,7 +489,10 @@
         '</button>' +
         '<div class="watch-body">' +
           '<div class="watch-meta">' +
-            (w.category ? '<span class="watch-cat">' + esc(w.category) + '</span>' : '') +
+            '<span class="watch-tags">' +
+              (w.category ? '<span class="watch-cat">' + esc(w.category) + '</span>' : '') +
+              (GENDER_LABELS[w.gender] ? '<span class="gender-tag gender-' + esc(w.gender) + '">' + esc(GENDER_LABELS[w.gender]) + '</span>' : '') +
+            '</span>' +
             (w.year ? '<span class="watch-year">' + esc(w.year) + '</span>' : '') +
           '</div>' +
           '<h3 class="watch-title">' + esc(w.title || '') + '</h3>' +
@@ -488,8 +510,9 @@
     const q = state.search.trim().toLowerCase();
     let list = state.watches.filter(w => {
       if (state.filter !== 'all' && (w.category || '') !== state.filter) return false;
+      if (state.gender !== 'all' && (w.gender || '') !== state.gender) return false;
       if (!q) return true;
-      const hay = [w.title, w.brand, w.year, w.category, w.description, w.condition, w.movement].join(' ').toLowerCase();
+      const hay = [w.title, w.brand, w.year, w.category, GENDER_LABELS[w.gender], w.description, w.condition, w.movement].join(' ').toLowerCase();
       return hay.includes(q);
     });
     const priceOf = w => (w.price === null || w.price === undefined || w.price === '' || !isFinite(Number(w.price))) ? null : Number(w.price);
@@ -579,6 +602,7 @@
   function renderAll() {
     applySettings();
     renderCategories();
+    renderGenderChips();
     renderChips();
     renderFeatured();
     renderWatches();
@@ -624,11 +648,13 @@
 
     const stKey = STATUS[w.status] ? w.status : 'available';
     const stLabel = STATUS[stKey];
-    const waMsg = 'مرحباً، أرغب بالاستفسار عن: ' + (w.title || '') + (w.brand ? ' (' + w.brand + ')' : '') + (w.year ? ' — ' + w.year : '') + '\n' + window.location.href.split('#')[0];
+    const waMsg = 'مرحباً، أريد طلب هذه الساعة: ' + (w.title || '') + (w.brand ? ' (' + w.brand + ')' : '') + (w.year ? ' — ' + w.year : '') + '\n' + window.location.href.split('#')[0];
     const wa = waLink(state.settings.whatsapp, waMsg);
+    const ig = igLink(state.settings.instagram);
 
     const specs = [
       ['القسم', w.category],
+      ['الفئة', GENDER_LABELS[w.gender] || ''],
       ['الماركة', w.brand],
       ['السنة / الحقبة', w.year],
       ['الحركة', w.movement],
@@ -653,9 +679,12 @@
     if (w.status === 'sold') {
       cta = '<div class="m-sold-note">هذه القطعة مُباعة. تصفّح المجموعة لمشاهدة القطع المتوفرة.</div>';
     } else {
-      if (wa) cta += '<a class="btn btn-gold btn-block" href="' + esc(wa) + '" target="_blank" rel="noopener">' + WA_SVG + ' استفسر عبر واتساب</a>';
+      const btns = [];
+      if (wa) btns.push('<a class="btn btn-gold" href="' + esc(wa) + '" target="_blank" rel="noopener">' + WA_SVG + ' اطلب عبر واتساب</a>');
+      if (ig) btns.push('<a class="btn btn-ghost btn-ig" href="' + esc(ig) + '" target="_blank" rel="noopener">' + IG_SVG + ' اطلب عبر إنستغرام</a>');
+      if (btns.length) cta += '<div class="m-cta-row">' + btns.join('') + '</div>';
       if (w.status === 'reserved') cta += '<p class="m-note">القطعة محجوزة حالياً. تواصل معنا للتأكد من توفرها.</p>';
-      if (!wa) cta += '<p class="m-note">للاستفسار عن هذه الساعة تواصل معنا عبر قنوات التواصل في الأسفل.</p>';
+      if (!btns.length) cta += '<p class="m-note">للاستفسار عن هذه الساعة تواصل معنا عبر قنوات التواصل في الأسفل.</p>';
     }
 
     content.innerHTML =
@@ -670,6 +699,7 @@
         '<div class="m-badges">' +
           '<span class="status-pill status-' + esc(stKey) + '">' + stLabel + '</span>' +
           (w.category ? '<span class="m-cat">' + esc(w.category) + '</span>' : '') +
+          (GENDER_LABELS[w.gender] ? '<span class="gender-tag gender-' + esc(w.gender) + '">' + esc(GENDER_LABELS[w.gender]) + '</span>' : '') +
           (w.featured ? '<span class="m-cat m-cat-gold">مميزة</span>' : '') +
         '</div>' +
         '<h3 class="m-title" id="modalTitle">' + esc(w.title || '') + '</h3>' +
@@ -736,6 +766,12 @@
     renderWatches();
   }
 
+  function setGender(gender) {
+    state.gender = gender || 'all';
+    renderGenderChips();
+    renderWatches();
+  }
+
   function bindEvents() {
     // Header scroll state
     const header = $('#siteHeader');
@@ -778,6 +814,16 @@
       });
     }
 
+    // Gender chips
+    const genderChips = $('#genderChips');
+    if (genderChips) {
+      genderChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gender]');
+        if (!btn) return;
+        setGender(btn.getAttribute('data-gender'));
+      });
+    }
+
     // Search
     const search = $('#searchInput');
     let searchTimer = null;
@@ -805,8 +851,10 @@
     if (reset) {
       reset.addEventListener('click', () => {
         state.filter = 'all';
+        state.gender = 'all';
         state.search = '';
         if (search) search.value = '';
+        renderGenderChips();
         renderChips();
         renderWatches();
       });
@@ -847,13 +895,14 @@
     });
 
     // Admin entry
-    const adminLink = $('#adminLink');
-    if (adminLink) {
-      adminLink.addEventListener('click', () => {
+    ['#adminLink', '#adminTopBtn'].forEach(sel => {
+      const link = $(sel);
+      if (!link) return;
+      link.addEventListener('click', () => {
         if (window.VWAdmin && typeof window.VWAdmin.open === 'function') window.VWAdmin.open();
         else window.location.hash = 'admin';
       });
-    }
+    });
   }
 
   /* ---------- Init ---------- */
@@ -883,6 +932,7 @@
     igLink: igLink,
     digitsWa: digitsWa,
     CATEGORIES: CATEGORIES,
+    GENDER_LABELS: GENDER_LABELS,
     STATUS: STATUS,
     toast: toast,
     refresh: loadData

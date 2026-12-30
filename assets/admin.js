@@ -6,7 +6,7 @@
 
   const VW = window.VW;
   if (!VW) return;
-  const { api, esc, fmtPrice, CATEGORIES, STATUS, toast } = VW;
+  const { api, esc, fmtPrice, CATEGORIES, GENDER_LABELS, STATUS, toast } = VW;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -267,9 +267,10 @@
       '<div class="admin-watch-thumb">' + (img ? '<img src="' + esc(img.url) + '" alt="" loading="lazy">' : '<span>لا صورة</span>') + '</div>' +
       '<div class="admin-watch-info">' +
         '<h3>' + esc(w.title || '') + '</h3>' +
-        '<p>' + ([w.category, w.brand, w.year].filter(Boolean).map(esc).join(' · ') || '—') + '</p>' +
+        '<p>' + ([w.category, GENDER_LABELS[w.gender], w.brand, w.year].filter(Boolean).map(esc).join(' · ') || '—') + '</p>' +
         '<div class="admin-watch-tags">' +
           '<span class="status-pill status-' + esc(st) + '">' + STATUS[st] + '</span>' +
+          (GENDER_LABELS[w.gender] ? '<span class="gender-tag gender-' + esc(w.gender) + '">' + esc(GENDER_LABELS[w.gender]) + '</span>' : '') +
           '<span class="admin-price">' + esc(fmtPrice(w.price)) + '</span>' +
           (w.featured ? '<span class="tag-gold">مميزة</span>' : '') +
           '<span class="admin-imgs">' + count + ' صورة</span>' +
@@ -285,7 +286,7 @@
   function renderWatchesTab() {
     const body = $('#adminBody');
     const q = A.search.trim().toLowerCase();
-    const list = A.watches.filter(w => !q || [w.title, w.brand, w.category, w.year].join(' ').toLowerCase().includes(q));
+    const list = A.watches.filter(w => !q || [w.title, w.brand, w.category, GENDER_LABELS[w.gender], w.year].join(' ').toLowerCase().includes(q));
 
     let content;
     if (A.loading) {
@@ -336,7 +337,7 @@
     cleanupDraftImages();
     A.view = 'form';
     A.editing = {
-      id: null, title: '', brand: '', category: CATEGORIES[0] || 'فينتج', year: '',
+      id: null, title: '', brand: '', category: CATEGORIES[0] || 'فينتج', gender: '', year: '',
       price: '', status: 'available', description: '', movement: '', case_size: '',
       condition: '', featured: false, sort_order: 0
     };
@@ -357,6 +358,7 @@
       title: w.title || '',
       brand: w.brand || '',
       category: w.category || '',
+      gender: w.gender || '',
       year: w.year || '',
       price: (w.price === null || w.price === undefined) ? '' : String(w.price),
       status: w.status || 'available',
@@ -419,6 +421,15 @@
               '<label for="fCategory">القسم *</label>' +
               '<input id="fCategory" type="text" list="catList" maxlength="60" value="' + esc(e.category) + '" placeholder="اختر أو اكتب قسماً">' +
               '<datalist id="catList">' + CATEGORIES.map(c => '<option value="' + esc(c) + '"></option>').join('') + '</datalist>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="fGender">الفئة</label>' +
+              '<select id="fGender">' +
+                '<option value=""' + (!e.gender ? ' selected' : '') + '>غير محدد</option>' +
+                '<option value="men"' + (e.gender === 'men' ? ' selected' : '') + '>رجالي</option>' +
+                '<option value="women"' + (e.gender === 'women' ? ' selected' : '') + '>نسائي</option>' +
+              '</select>' +
+              '<small>تظهر الفئة على البطاقة وتُستخدم في تصفية الساعات.</small>' +
             '</div>' +
             '<div class="field">' +
               '<label for="fYear">السنة / الحقبة</label>' +
@@ -694,6 +705,7 @@
         title: title,
         brand: val('fBrand'),
         category: category,
+        gender: val('fGender'),
         year: val('fYear'),
         price: priceRaw ? Number(priceRaw) : null,
         status: val('fStatus') || 'available',
