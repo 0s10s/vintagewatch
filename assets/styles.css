@@ -1377,6 +1377,10 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .pin-inputs input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200, 164, 92, 0.18); }
 .pin-error { min-height: 22px; margin: 4px 0 12px; color: #f2b8a9; font-size: 0.85rem; }
+.login-form { text-align: right; }
+.login-form .field { margin-bottom: 14px; text-align: right; }
+.login-form .field input { text-align: left; direction: ltr; }
+.login-form .pin-error { text-align: center; }
 .shake { animation: shake 0.4s ease; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -1564,6 +1568,7 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .admin-back:hover { color: var(--gold); }
 .admin-form { margin-top: 6px; }
+.admin-toolbar-sub { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

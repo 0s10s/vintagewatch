@@ -10,14 +10,12 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  const CODE = String((VW.config && VW.config.adminCode) || '');
-  const SESSION_KEY = 'vw_admin_session';
   const MAX_IMAGES = 10;
 
   const A = {
     open: false,
     authed: false,
-    code: '',
+    email: '',
     tab: 'watches',
     view: 'list',
     watches: [],
@@ -63,12 +61,6 @@
   function openAdmin() {
     ensureOverlay();
     const overlay = $('#adminOverlay');
-    if (!A.authed) {
-      try {
-        const saved = sessionStorage.getItem(SESSION_KEY);
-        if (saved && saved === CODE) { A.authed = true; A.code = saved; }
-      } catch (e) {}
-    }
     // close public modal if open
     const pubModal = $('#watchModal');
     if (pubModal && !pubModal.hidden) {
@@ -79,8 +71,20 @@
     overlay.hidden = false;
     overlay.scrollTop = 0;
     document.body.classList.add('admin-open');
-    if (A.authed) { renderDashboard(); loadAdminData(); }
-    else renderLogin();
+    const body = $('#adminBody');
+    if (body && !A.authed) body.innerHTML = '<div class="admin-loading">جارٍ التحقق…</div>';
+    VW.auth.getSession().then(session => {
+      if (!A.open) return;
+      if (session) {
+        A.authed = true;
+        A.email = session.email || '';
+        renderDashboard();
+        loadAdminData();
+      } else {
+        A.authed = false;
+        renderLogin();
+      }
+    });
   }
 
   function closeAdmin() {
@@ -107,7 +111,36 @@
     });
   }
 
-  /* ---------- Login (PIN) ---------- */
+  /* ---------- Login (Supabase Auth) ---------- */
+  async function handleAuthError(err) {
+    const msg = String((err && err.message) || '');
+    const isAuth = (err && err.status === 401) || /غير مصرح|permission denied|JWT|انتهت الجلسة/i.test(msg);
+    if (!isAuth) return false;
+    try { await VW.auth.signOut(); } catch (e) {}
+    A.authed = false;
+    A.email = '';
+    A.tab = 'watches';
+    A.watches = [];
+    A.settings = {};
+    A.view = 'list';
+    A.editing = null;
+    A.images = [];
+    A.removedPaths = [];
+    renderLogin();
+    toast('انتهت الجلسة. سجّل الدخول من جديد.');
+    return true;
+  }
+
+  async function requireToken() {
+    const token = await VW.auth.getToken();
+    if (!token) {
+      const err = new Error('انتهت الجلسة');
+      err.status = 401;
+      throw err;
+    }
+    return token;
+  }
+
   function renderLogin() {
     const logoutBtn = $('#adminLogout');
     if (logoutBtn) logoutBtn.hidden = true;
@@ -117,83 +150,74 @@
         '<div class="pin-card">' +
           '<span class="pin-lock" aria-hidden="true">' + ICONS.lock + '</span>' +
           '<h1>لوحة التحكم</h1>' +
-          '<p>أدخل رمز الدخول المكوّن من 4 أرقام</p>' +
-          '<form id="pinForm" autocomplete="off" novalidate>' +
-            '<div class="pin-inputs" id="pinInputs" dir="ltr">' +
-              [0, 1, 2, 3].map(i => '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم ' + (i + 1) + '" data-pin="' + i + '" autocomplete="off">').join('') +
+          '<p>سجّل الدخول بحساب المدير فقط.</p>' +
+          '<form id="loginForm" class="login-form" novalidate>' +
+            '<div class="field">' +
+              '<label for="loginEmail">البريد الإلكتروني</label>' +
+              '<input id="loginEmail" type="email" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
             '</div>' +
-            '<p class="pin-error" id="pinError" role="alert"></p>' +
-            '<button class="admin-btn admin-btn-gold admin-btn-block" type="submit">دخول</button>' +
+            '<div class="field">' +
+              '<label for="loginPass">كلمة السر</label>' +
+              '<input id="loginPass" type="password" dir="ltr" autocomplete="current-password" required>' +
+            '</div>' +
+            '<p class="pin-error" id="loginError" role="alert"></p>' +
+            '<button class="admin-btn admin-btn-gold admin-btn-block" type="submit" id="loginBtn">دخول</button>' +
           '</form>' +
           '<button class="admin-text-btn" type="button" data-admin-action="view-site">العودة إلى الموقع</button>' +
         '</div>' +
       '</div>';
 
-    const form = $('#pinForm', body);
-    const inputs = $$('[data-pin]', body);
-    const err = $('#pinError', body);
-    const value = () => inputs.map(i => i.value).join('');
+    const form = $('#loginForm', body);
+    const emailInput = $('#loginEmail', body);
+    const passInput = $('#loginPass', body);
+    const err = $('#loginError', body);
+    const btn = $('#loginBtn', body);
+    const card = $('.pin-card', body);
+    emailInput.focus();
 
-    inputs.forEach((inp, idx) => {
-      inp.addEventListener('input', () => {
-        inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
-        err.textContent = '';
-        if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
-      });
-      inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !inp.value && idx > 0) {
-          inputs[idx - 1].focus();
-          inputs[idx - 1].value = '';
-          e.preventDefault();
-        } else if (e.key === 'ArrowLeft' && idx > 0) {
-          inputs[idx - 1].focus();
-        } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
-          inputs[idx + 1].focus();
-        }
-      });
-      inp.addEventListener('paste', (e) => {
-        const text = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, 4);
-        if (!text) return;
-        e.preventDefault();
-        text.split('').forEach((d, i) => { if (inputs[i]) inputs[i].value = d; });
-        (inputs[Math.min(text.length, inputs.length - 1)] || inputs[0]).focus();
-      });
-    });
-    inputs[0].focus();
+    [emailInput, passInput].forEach(inp => inp.addEventListener('input', () => { err.textContent = ''; }));
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const code = value();
-      if (code.length < 4) {
-        err.textContent = 'أدخل الأرقام الأربعة كاملة.';
+      if (btn.disabled) return;
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+      if (!email || !password) {
+        err.textContent = 'أدخل البريد الإلكتروني وكلمة السر.';
         return;
       }
-      if (code !== CODE) {
-        err.textContent = 'رمز الدخول غير صحيح. حاول مرة أخرى.';
-        const box = $('#pinInputs', body);
-        box.classList.remove('shake');
-        void box.offsetWidth;
-        box.classList.add('shake');
-        inputs.forEach(i => { i.value = ''; });
-        inputs[0].focus();
-        return;
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الدخول…';
+      err.textContent = '';
+      try {
+        const session = await VW.auth.signIn(email, password);
+        A.authed = true;
+        A.email = session.email || email;
+        toast('مرحباً بك في لوحة التحكم');
+        renderDashboard();
+        loadAdminData();
+      } catch (e2) {
+        err.textContent = e2.message || 'تعذّر تسجيل الدخول.';
+        passInput.value = '';
+        passInput.focus();
+        if (card) {
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        }
+        btn.disabled = false;
+        btn.textContent = 'دخول';
       }
-      A.code = code;
-      A.authed = true;
-      try { sessionStorage.setItem(SESSION_KEY, code); } catch (e2) {}
-      toast('مرحباً بك في لوحة التحكم');
-      renderDashboard();
-      loadAdminData();
     });
   }
 
-  function logout() {
+  async function logout() {
     A.authed = false;
-    A.code = '';
+    A.email = '';
     A.tab = 'watches';
     A.watches = [];
     A.settings = {};
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { await VW.auth.signOut(); } catch (e) {}
     closeAdmin();
     toast('تم تسجيل الخروج');
   }
@@ -645,8 +669,10 @@
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ…'; }
     A.saving = true;
     const uploadedPaths = [];
+    let token = null;
 
     try {
+      token = await requireToken();
       const watchId = A.editing.id || makeId();
       const images = [];
       for (let i = 0; i < A.images.length; i++) {
@@ -655,7 +681,7 @@
           const blob = await compressImage(im.file);
           const ext = blob.type === 'image/png' ? 'png' : (blob.type === 'image/gif' ? 'gif' : 'webp');
           const path = 'watches/' + watchId + '/' + Date.now() + '-' + i + '.' + ext;
-          const uploaded = await api.uploadImage(blob, path);
+          const uploaded = await api.uploadImage(blob, path, token);
           uploadedPaths.push(uploaded.path);
           images.push({ url: uploaded.url, path: uploaded.path });
         } else if (im.url) {
@@ -680,10 +706,10 @@
         sort_order: sort_order
       };
 
-      await api.rpc('admin_save_watch', { p_code: A.code, p_watch: payload });
+      await api.rpc('admin_save_watch', { p_watch: payload }, token);
 
       if (A.removedPaths.length) {
-        try { await api.deleteImages(A.removedPaths); } catch (err) { console.warn('image cleanup failed', err); }
+        try { await api.deleteImages(A.removedPaths, token); } catch (err) { console.warn('image cleanup failed', err); }
       }
 
       toast(A.editing.id ? 'تم حفظ التعديلات' : 'تمت إضافة الساعة بنجاح');
@@ -696,11 +722,12 @@
       VW.refresh();
     } catch (err) {
       console.error(err);
-      toast(err.message || 'تعذّر حفظ الساعة');
-      if (uploadedPaths.length) {
-        try { await api.deleteImages(uploadedPaths); } catch (e2) {}
+      if (uploadedPaths.length && token) {
+        try { await api.deleteImages(uploadedPaths, token); } catch (e2) {}
       }
       if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+      if (await handleAuthError(err)) return;
+      toast(err.message || 'تعذّر حفظ الساعة');
     } finally {
       A.saving = false;
     }
@@ -744,16 +771,18 @@
     const ok = await confirmDialog('حذف الساعة', 'سيتم حذف «' + (w.title || '') + '» وجميع صورها نهائياً. لا يمكن التراجع عن هذا الإجراء.', 'حذف نهائي');
     if (!ok) return;
     try {
-      await api.rpc('admin_delete_watch', { p_code: A.code, p_id: w.id });
+      const token = await requireToken();
+      await api.rpc('admin_delete_watch', { p_id: w.id }, token);
       const paths = (Array.isArray(w.images) ? w.images : []).map(i => i && i.path).filter(Boolean);
       if (paths.length) {
-        try { await api.deleteImages(paths); } catch (e) { console.warn('image cleanup failed', e); }
+        try { await api.deleteImages(paths, token); } catch (e) { console.warn('image cleanup failed', e); }
       }
       toast('تم حذف الساعة');
       await loadAdminData();
       VW.refresh();
     } catch (err) {
       console.error(err);
+      if (await handleAuthError(err)) return;
       toast(err.message || 'تعذّر حذف الساعة');
     }
   }
@@ -812,10 +841,60 @@
             '<button class="admin-btn admin-btn-gold" type="submit" id="saveSettingsBtn">حفظ الإعدادات</button>' +
           '</div>' +
         '</form>' +
+        '<div class="admin-toolbar admin-toolbar-sub">' +
+          '<div>' +
+            '<h2>حساب المدير</h2>' +
+            '<p class="admin-hint">حساب الدخول: <span dir="ltr">' + esc(A.email || '') + '</span> — غيّر كلمة السر من هنا عند الحاجة.</p>' +
+          '</div>' +
+        '</div>' +
+        '<form id="passwordForm" class="admin-form" novalidate>' +
+          '<div class="form-grid">' +
+            '<div class="field">' +
+              '<label for="pNew">كلمة السر الجديدة</label>' +
+              '<input id="pNew" type="password" dir="ltr" autocomplete="new-password" placeholder="8 أحرف على الأقل">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="pNew2">تأكيد كلمة السر</label>' +
+              '<input id="pNew2" type="password" dir="ltr" autocomplete="new-password">' +
+            '</div>' +
+          '</div>' +
+          '<div class="admin-form-actions">' +
+            '<button class="admin-btn admin-btn-ghost" type="submit" id="savePassBtn">تغيير كلمة السر</button>' +
+          '</div>' +
+        '</form>' +
       '</section>';
 
     const form = $('#settingsForm', body);
     form.addEventListener('submit', saveSettings);
+    const pform = $('#passwordForm', body);
+    pform.addEventListener('submit', savePassword);
+  }
+
+  async function savePassword(e) {
+    e.preventDefault();
+    const form = $('#passwordForm');
+    const n1 = $('#pNew', form);
+    const n2 = $('#pNew2', form);
+    const btn = $('#savePassBtn', form);
+    const p1 = n1.value;
+    const p2 = n2.value;
+    if (p1.length < 8) { toast('كلمة السر يجب أن تكون 8 أحرف على الأقل'); n1.focus(); return; }
+    if (p1 !== p2) { toast('كلمتا السر غير متطابقتين'); n2.focus(); return; }
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التغيير…';
+    try {
+      await VW.auth.changePassword(p1);
+      n1.value = '';
+      n2.value = '';
+      toast('تم تغيير كلمة السر');
+    } catch (err) {
+      console.error(err);
+      if (await handleAuthError(err)) return;
+      toast(err.message || 'تعذّر تغيير كلمة السر');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تغيير كلمة السر';
+    }
   }
 
   async function saveSettings(e) {
@@ -845,12 +924,14 @@
     const btn = $('#saveSettingsBtn', form);
     if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ…'; }
     try {
-      const saved = await api.rpc('admin_save_settings', { p_code: A.code, p_data: data });
+      const token = await requireToken();
+      const saved = await api.rpc('admin_save_settings', { p_data: data }, token);
       A.settings = saved || data;
       toast('تم حفظ الإعدادات');
       VW.refresh();
     } catch (err) {
       console.error(err);
+      if (await handleAuthError(err)) return;
       toast(err.message || 'تعذّر حفظ الإعدادات');
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = 'حفظ الإعدادات'; }

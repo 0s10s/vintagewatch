@@ -86,11 +86,110 @@
     return '@' + h.replace(/^@/, '');
   }
 
+  /* ---------- Admin auth (Supabase Auth) ---------- */
+  const AUTH_KEY = 'vw_admin_session';
+
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(session) {
+    try {
+      if (session) sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      else sessionStorage.removeItem(AUTH_KEY);
+    } catch (e) {}
+  }
+  function toSession(data) {
+    return {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (Number(data.expires_in) || 3600)),
+      email: (data.user && data.user.email) || ''
+    };
+  }
+
+  async function authRequest(path, options = {}) {
+    const headers = Object.assign({
+      apikey: CFG.supabaseKey,
+      'Content-Type': 'application/json'
+    }, options.token ? { Authorization: 'Bearer ' + options.token } : {}, options.headers || {});
+    const init = { method: options.method || 'GET', headers };
+    if (options.json !== undefined) init.body = JSON.stringify(options.json);
+    let res;
+    try {
+      res = await fetch(CFG.supabaseUrl + path, init);
+    } catch (e) {
+      throw new Error('تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.');
+    }
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+    if (!res.ok) {
+      const code = (data && (data.error_code || (typeof data.error === 'string' ? data.error : ''))) || '';
+      const raw = (data && (data.msg || data.message || data.error_description)) || ('خطأ ' + res.status);
+      let msg = raw;
+      if (code === 'invalid_credentials' || /invalid login credentials/i.test(raw)) msg = 'البريد الإلكتروني أو كلمة السر غير صحيحة.';
+      else if (code === 'email_not_confirmed') msg = 'هذا الحساب غير مفعّل.';
+      else if (code === 'weak_password' || /password.*(characters|weak|length)/i.test(raw)) msg = 'كلمة السر ضعيفة. استخدم 8 أحرف على الأقل.';
+      else if (code === 'same_password') msg = 'كلمة السر الجديدة مطابقة للقديمة. اختر كلمة أخرى.';
+      const err = new Error(msg);
+      err.status = res.status;
+      err.code = code;
+      throw err;
+    }
+    return data;
+  }
+
+  const auth = {
+    async getSession() {
+      const s = readSession();
+      if (!s || !s.access_token) return null;
+      const now = Math.floor(Date.now() / 1000);
+      if (s.refresh_token && (!s.expires_at || s.expires_at - now < 60)) {
+        try {
+          const data = await authRequest('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: s.refresh_token } });
+          const next = toSession(data);
+          if (!next.email) next.email = s.email || '';
+          writeSession(next);
+          return next;
+        } catch (e) {
+          writeSession(null);
+          return null;
+        }
+      }
+      return s;
+    },
+    async getToken() {
+      const s = await auth.getSession();
+      return s ? s.access_token : null;
+    },
+    async signIn(email, password) {
+      const data = await authRequest('/auth/v1/token?grant_type=password', { method: 'POST', json: { email: email, password: password } });
+      const session = toSession(data);
+      writeSession(session);
+      return session;
+    },
+    async signOut() {
+      const s = readSession();
+      writeSession(null);
+      if (s && s.access_token) {
+        try { await authRequest('/auth/v1/logout', { method: 'POST', token: s.access_token }); } catch (e) {}
+      }
+    },
+    async changePassword(password) {
+      const token = await auth.getToken();
+      if (!token) { const e = new Error('انتهت الجلسة. سجّل الدخول من جديد.'); e.status = 401; throw e; }
+      return authRequest('/auth/v1/user', { method: 'PUT', token: token, json: { password: password } });
+    }
+  };
+
   /* ---------- API ---------- */
   async function request(path, options = {}) {
     const headers = Object.assign({
       apikey: CFG.supabaseKey,
-      Authorization: 'Bearer ' + CFG.supabaseKey
+      Authorization: 'Bearer ' + (options.token || CFG.supabaseKey)
     }, options.headers || {});
     const init = { method: options.method || 'GET', headers, cache: 'no-store' };
     if (options.json !== undefined) {
@@ -109,8 +208,10 @@
     let data = null;
     if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
     if (!res.ok) {
-      const msg = (data && data.message) || (data && data.error_description) || ('خطأ ' + res.status);
-      throw new Error(msg);
+      const msg = (data && data.message) || (data && data.error_description) || (data && data.msg) || ('خطأ ' + res.status);
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
     }
     return data;
   }
@@ -124,15 +225,15 @@
       const rows = await request('/rest/v1/settings?select=data&id=eq.1');
       return (rows && rows[0] && rows[0].data) || {};
     },
-    async rpc(fn, body) {
-      return request('/rest/v1/rpc/' + encodeURIComponent(fn), { method: 'POST', json: body });
+    async rpc(fn, body, token) {
+      return request('/rest/v1/rpc/' + encodeURIComponent(fn), { method: 'POST', json: body, token: token });
     },
-    async uploadImage(blob, path) {
+    async uploadImage(blob, path, token) {
       const res = await fetch(CFG.supabaseUrl + '/storage/v1/object/' + CFG.bucket + '/' + path, {
         method: 'POST',
         headers: {
           apikey: CFG.supabaseKey,
-          Authorization: 'Bearer ' + CFG.supabaseKey,
+          Authorization: 'Bearer ' + (token || CFG.supabaseKey),
           'Content-Type': blob.type || 'image/jpeg',
           'cache-control': 'max-age=31536000'
         },
@@ -146,10 +247,11 @@
       }
       return { url: CFG.supabaseUrl + '/storage/v1/object/public/' + CFG.bucket + '/' + path, path };
     },
-    async deleteImages(paths) {
+    async deleteImages(paths, token) {
       if (!paths || !paths.length) return;
-      await request('/storage/v1/object/' + CFG.bucket, { method: 'DELETE', json: { prefixes: paths } });
-    }
+      await request('/storage/v1/object/' + CFG.bucket, { method: 'DELETE', json: { prefixes: paths }, token: token });
+    },
+    auth: auth
   };
 
   /* ---------- State ---------- */
@@ -773,6 +875,7 @@
   window.VW = {
     config: CFG,
     api: api,
+    auth: auth,
     state: state,
     esc: esc,
     fmtPrice: fmtPrice,
