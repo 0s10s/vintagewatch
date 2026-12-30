@@ -1,0 +1,20 @@
+{
+  "name": "فينتج ووتش | Vintage Watch",
+  "short_name": "فينتج ووتش",
+  "description": "متجر ساعات متخصص بالفينتج والأنتيكة وساعات البالة والكوبي ماستر.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0907",
+  "theme_color": "#0b0907",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

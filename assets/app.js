@@ -26,6 +26,7 @@
   const WA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.16-1.5A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.1 15.09l-.34-.2-3 .87.88-2.93-.22-.35A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 4.02c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.66 2.66 4.1 3.62 1.98.78 2.4.64 2.84.6.44-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.42-1.34-1.66-.14-.24-.02-.38.1-.5.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.32-.76-1.8-.18-.42-.36-.42-.52-.42h-.46Z"/></svg>';
   const IG_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>';
   const PHONE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a12 12 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg>';
+  const LINK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5"/></svg>';
 
   const CAT_ICONS = {
     'فينتج': '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="21" r="11"/><path d="M16.5 10l1-4h5l1 4M16.5 32l1 4h5l1-4"/><path d="M20 15v6l4 2.5"/><circle cx="20" cy="21" r="1.4" fill="currentColor" stroke="none"/></svg>',
@@ -556,6 +557,7 @@
 
     const all = state.watches;
     const list = visibleWatches();
+    updateCatalogCount(list, all);
     grid.innerHTML = list.map(cardHtml).join('');
     bindImageFallbacks(grid);
 
@@ -608,32 +610,119 @@
     renderWatches();
     const stat = $('#statCount');
     if (stat) stat.textContent = String(state.watches.filter(w => w.status !== 'sold').length);
+    const statCats = $('#statCats');
+    if (statCats) statCats.textContent = String(allCategories().length);
+  }
+
+  function updateCatalogCount(list, all) {
+    const cnt = $('#catalogCount');
+    if (!cnt) return;
+    if (!all.length) { cnt.hidden = true; cnt.textContent = ''; return; }
+    cnt.hidden = false;
+    cnt.textContent = list.length === all.length
+      ? 'عدد الساعات: ' + all.length
+      : 'عرض ' + list.length + ' من ' + all.length + ' ساعة';
   }
 
   /* ---------- Modal ---------- */
-  function openWatch(id) {
+  let lastFocused = null;
+
+  function watchIdFromHash() {
+    const m = /^#watch=(.+)$/.exec(window.location.hash || '');
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  function watchUrl(id) {
+    return window.location.origin + window.location.pathname + '#watch=' + encodeURIComponent(String(id));
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+
+  function openWatch(id, fromHash) {
     const modal = $('#watchModal');
     if (!modal) return;
     const raw = String(id);
     const w = state.watches.find(x => String(x.id) === raw);
     if (!w) return;
+    const wasHidden = modal.hidden;
+    if (wasHidden) lastFocused = document.activeElement;
     state.modalWatch = w;
     state.gallery = 0;
     renderModal();
     modal.hidden = false;
     document.body.classList.add('modal-open');
     requestAnimationFrame(() => modal.classList.add('show'));
-    const closeBtn = $('.modal-close', modal);
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    if (wasHidden) {
+      const closeBtn = $('.modal-close', modal);
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }
+    if (fromHash !== true) {
+      const target = '#watch=' + encodeURIComponent(raw);
+      if (window.location.hash !== target) {
+        try { history.pushState({ watch: raw }, '', target); } catch (e) {}
+      }
+    }
   }
 
-  function closeModal() {
+  function closeModal(fromHash) {
     const modal = $('#watchModal');
     if (!modal || modal.hidden) return;
     modal.classList.remove('show');
     document.body.classList.remove('modal-open');
-    const finish = () => { modal.hidden = true; state.modalWatch = null; };
+    if (fromHash !== true && /^#watch=/.test(window.location.hash || '')) {
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+    }
+    const finish = () => {
+      modal.hidden = true;
+      state.modalWatch = null;
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        try { lastFocused.focus({ preventScroll: true }); } catch (e) {}
+      }
+      lastFocused = null;
+    };
     setTimeout(finish, 180);
+  }
+
+  function openFromHash() {
+    const id = watchIdFromHash();
+    if (!id) return;
+    const modal = $('#watchModal');
+    if (modal && modal.hidden) openWatch(id, true);
+  }
+
+  function trapFocus(e, root) {
+    if (!root) return;
+    const items = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
+      .filter(el => el.getClientRects().length > 0);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function renderModal() {
@@ -648,7 +737,7 @@
 
     const stKey = STATUS[w.status] ? w.status : 'available';
     const stLabel = STATUS[stKey];
-    const waMsg = 'مرحباً، أريد طلب هذه الساعة: ' + (w.title || '') + (w.brand ? ' (' + w.brand + ')' : '') + (w.year ? ' — ' + w.year : '') + '\n' + window.location.href.split('#')[0];
+    const waMsg = 'مرحباً، أريد طلب هذه الساعة: ' + (w.title || '') + (w.brand ? ' (' + w.brand + ')' : '') + (w.year ? ' — ' + w.year : '') + '\n' + watchUrl(w.id);
     const wa = waLink(state.settings.whatsapp, waMsg);
     const ig = igLink(state.settings.instagram);
 
@@ -707,7 +796,10 @@
         '<p class="m-price' + ((w.price === null || w.price === undefined || w.price === '') ? ' is-ask' : '') + '">' + esc(fmtPrice(w.price)) + '</p>' +
         (specs.length ? '<dl class="m-specs">' + specs.map(r => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>' : '') +
         (w.description ? '<p class="m-desc">' + esc(w.description) + '</p>' : '') +
-        '<div class="m-cta">' + cta + '</div>' +
+        '<div class="m-cta">' +
+          '<button class="m-share" type="button" data-share-watch="' + esc(w.id) + '">' + LINK_SVG + ' نسخ رابط الساعة</button>' +
+          cta +
+        '</div>' +
       '</div>';
 
     bindImageFallbacks(content);
@@ -734,6 +826,7 @@
       state.settings = Object.assign({}, DEFAULT_SETTINGS, settings || {});
       state.loaded = true;
       renderAll();
+      openFromHash();
     } catch (err) {
       console.error(err);
       state.loaded = true;
@@ -775,11 +868,25 @@
   function bindEvents() {
     // Header scroll state
     const header = $('#siteHeader');
+    const toTop = $('#toTopBtn');
     const onScroll = () => {
       if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+      if (toTop) toTop.hidden = window.scrollY < 500;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Deep link to a watch (#watch=ID) + browser back/forward
+    window.addEventListener('hashchange', () => {
+      const id = watchIdFromHash();
+      const watchModal = $('#watchModal');
+      if (id) {
+        openWatch(id, true);
+      } else if (watchModal && !watchModal.hidden) {
+        closeModal(true);
+      }
+    });
 
     // Mobile menu
     const menuBtn = $('#menuBtn');
@@ -792,6 +899,18 @@
         header.classList.remove('nav-open');
         menuBtn.setAttribute('aria-expanded', 'false');
       }));
+      document.addEventListener('click', (e) => {
+        if (header.classList.contains('nav-open') && !e.target.closest('#siteHeader')) {
+          header.classList.remove('nav-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && header.classList.contains('nav-open')) {
+          header.classList.remove('nav-open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
     }
 
     // Category cards
@@ -876,6 +995,12 @@
     if (modal) {
       modal.addEventListener('click', (e) => {
         if (e.target.closest('[data-close-modal]')) { closeModal(); return; }
+        const share = e.target.closest('[data-share-watch]');
+        if (share) {
+          const id = share.getAttribute('data-share-watch');
+          copyText(watchUrl(id)).then(() => toast('تم نسخ رابط الساعة'));
+          return;
+        }
         const nav = e.target.closest('[data-gal]');
         if (nav) { stepGallery(Number(nav.getAttribute('data-gal'))); return; }
         const thumb = e.target.closest('[data-thumb]');
@@ -884,6 +1009,21 @@
           renderModal();
         }
       });
+      const panel = $('.modal-panel', modal);
+      if (panel) {
+        let sx = 0, sy = 0;
+        panel.addEventListener('touchstart', (e) => {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (t) { sx = t.clientX; sy = t.clientY; }
+        }, { passive: true });
+        panel.addEventListener('touchend', (e) => {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - sx;
+          const dy = t.clientY - sy;
+          if (Math.abs(dx) > 45 && Math.abs(dy) < 70) stepGallery(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      }
     }
 
     document.addEventListener('keydown', (e) => {
@@ -891,6 +1031,7 @@
         if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
         else if (e.key === 'ArrowLeft') { stepGallery(1); }
         else if (e.key === 'ArrowRight') { stepGallery(-1); }
+        else if (e.key === 'Tab') { trapFocus(e, $('.modal-panel', modal)); }
       }
     });
 

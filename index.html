@@ -6,19 +6,40 @@
   <title>فينتج ووتش | ساعات فينتج وأنتيكة وبالة وكوبي ماستر</title>
   <meta name="description" content="فينتج ووتش — متجر ساعات متخصص بالفينتج والأنتيكة وساعات البالة والكوبي ماستر. صور حقيقية وتفاصيل واضحة لكل قطعة.">
   <meta name="theme-color" content="#0b0907">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://0s10s.github.io/vintagewatch/">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="فينتج ووتش">
+  <meta property="og:locale" content="ar_IQ">
   <meta property="og:title" content="فينتج ووتش | ساعات تحمل حكايات الزمن">
   <meta property="og:description" content="ساعات فينتج وأنتيكة وبالة وكوبي ماستر، مختارة بعناية.">
   <meta property="og:image" content="https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/hero.jpg">
   <meta property="og:url" content="https://0s10s.github.io/vintagewatch/">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="فينتج ووتش | ساعات تحمل حكايات الزمن">
+  <meta name="twitter:description" content="ساعات فينتج وأنتيكة وبالة وكوبي ماستر، مختارة بعناية.">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "فينتج ووتش",
+    "alternateName": "Vintage Watch",
+    "url": "https://0s10s.github.io/vintagewatch/",
+    "image": "https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/hero.jpg",
+    "description": "متجر ساعات متخصص بالفينتج والأنتيكة وساعات البالة والكوبي ماستر.",
+    "areaServed": "IQ",
+    "currenciesAccepted": "IQD"
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0907'/%3E%3Ccircle cx='32' cy='33' r='17' fill='none' stroke='%23c8a45c' stroke-width='3'/%3E%3Cpath d='M32 22v11l7 4.5' fill='none' stroke='%23e7cd97' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M27 12l1.5-5h7L37 12' fill='none' stroke='%23c8a45c' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://etudyftiwsfacmwoqwkn.supabase.co" crossorigin>
   <link rel="preload" as="image" href="https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/hero.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:wght@500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#catalog">تخطَّ إلى الساعات</a>
@@ -81,7 +102,7 @@
           </div>
           <dl class="hero-stats">
             <div><dt>قطعة معروضة</dt><dd id="statCount">—</dd></div>
-            <div><dt>أقسام رئيسية</dt><dd>4</dd></div>
+            <div><dt>أقسام رئيسية</dt><dd id="statCats">4</dd></div>
             <div><dt>تحديث</dt><dd>مستمر</dd></div>
           </dl>
         </div>
@@ -145,6 +166,8 @@
             </select>
           </div>
         </div>
+
+        <p class="catalog-count" id="catalogCount" aria-live="polite" hidden></p>
 
         <div class="watch-grid" id="watchGrid" aria-live="polite"></div>
 
@@ -269,6 +292,10 @@
     </div>
   </footer>
 
+  <button class="to-top" id="toTopBtn" type="button" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
   <!-- FLOATING CONTACT -->
   <div class="float-contact" id="floatContact" aria-label="تواصل معنا">
     <a class="float-btn float-wa" id="floatWa" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب" title="واتساب" hidden>
@@ -301,8 +328,8 @@
     <div class="noscript">هذا الموقع يحتاج إلى تشغيل JavaScript لعرض الساعات. الرجاء تمكينه في المتصفح.</div>
   </noscript>
 
-  <script src="assets/config.js"></script>
-  <script src="assets/app.js"></script>
-  <script src="assets/admin.js"></script>
+  <script src="assets/config.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
+  <script src="assets/admin.js?v=4"></script>
 </body>
 </html>

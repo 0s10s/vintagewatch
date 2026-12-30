@@ -25,7 +25,8 @@
     removedPaths: [],
     loading: false,
     saving: false,
-    search: ''
+    search: '',
+    genderFilter: 'all'
   };
 
   const ICONS = {
@@ -286,7 +287,18 @@
   function renderWatchesTab() {
     const body = $('#adminBody');
     const q = A.search.trim().toLowerCase();
-    const list = A.watches.filter(w => !q || [w.title, w.brand, w.category, GENDER_LABELS[w.gender], w.year].join(' ').toLowerCase().includes(q));
+    const gf = A.genderFilter || 'all';
+    const list = A.watches.filter(w => {
+      if (gf !== 'all' && (w.gender || '') !== gf) return false;
+      if (!q) return true;
+      return [w.title, w.brand, w.category, GENDER_LABELS[w.gender], w.year].join(' ').toLowerCase().includes(q);
+    });
+    const gCount = g => A.watches.filter(w => (w.gender || '') === g).length;
+    const gChips = '<div class="chips admin-gender-chips" role="tablist" aria-label="تصفية حسب الفئة">' +
+      [['all', 'الكل'], ['men', 'رجالي'], ['women', 'نسائي']].map(item =>
+        '<button type="button" class="chip' + (gf === item[0] ? ' active' : '') + '" data-admin-gender="' + item[0] + '" role="tab" aria-selected="' + (gf === item[0]) + '">' + item[1] +
+        (item[0] === 'all' ? '' : ' <span class="chip-count">' + gCount(item[0]) + '</span>') + '</button>'
+      ).join('') + '</div>';
 
     let content;
     if (A.loading) {
@@ -315,8 +327,19 @@
         '<div class="admin-search">' +
           '<input type="search" id="adminSearch" placeholder="ابحث في الساعات…" value="' + esc(A.search) + '" aria-label="بحث في الساعات">' +
         '</div>' +
+        gChips +
         content +
       '</section>';
+
+    const gbox = $('.admin-gender-chips', body);
+    if (gbox) {
+      gbox.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-admin-gender]');
+        if (!b) return;
+        A.genderFilter = b.getAttribute('data-admin-gender') || 'all';
+        renderWatchesTab();
+      });
+    }
 
     const s = $('#adminSearch', body);
     let timer = null;

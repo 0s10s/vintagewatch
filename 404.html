@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0907">
+  <title>الصفحة غير موجودة | فينتج ووتش</title>
+  <link rel="icon" type="image/svg+xml" href="/vintagewatch/assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+      color: #f4ecdd;
+      background:
+        radial-gradient(900px 480px at 80% -10%, rgba(200, 164, 92, 0.12), transparent 60%),
+        #0b0907;
+    }
+    .card {
+      width: min(520px, 100%);
+      text-align: center;
+      padding: 46px 30px 40px;
+      border-radius: 26px;
+      border: 1px solid rgba(200, 164, 92, 0.4);
+      background: linear-gradient(170deg, #1a1510, #100d0a);
+      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.62), 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    .mark { width: 76px; height: 76px; margin: 0 auto 14px; color: #c8a45c; }
+    .mark svg { width: 100%; height: 100%; }
+    .code {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      letter-spacing: 6px;
+      color: #9a7a3f;
+      direction: ltr;
+    }
+    h1 {
+      font-family: 'Amiri', 'Times New Roman', serif;
+      font-size: clamp(1.9rem, 5vw, 2.6rem);
+      margin: 6px 0 12px;
+      line-height: 1.4;
+    }
+    p { color: #b7a88f; line-height: 1.9; margin: 0 0 26px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e7cd97, #c8a45c 55%, #b08a45);
+      color: #1a140c;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 12px 30px rgba(200, 164, 92, 0.32), 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(200, 164, 92, 0.46); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 9l1.5-5h7L29 9M19 39l1.5 5h7L29 39"/>
+        <circle cx="24" cy="24" r="15"/>
+        <circle cx="24" cy="24" r="2.2" fill="currentColor" stroke="none"/>
+        <path d="M24 14v10l6.5 4"/>
+      </svg>
+    </div>
+    <p class="code">404</p>
+    <h1>الصفحة غير موجودة</h1>
+    <p>الرابط الذي فتحته غير صحيح أو تم نقله.<br>عد إلى الصفحة الرئيسية لتصفّح الساعات.</p>
+    <a class="btn" href="/vintagewatch/">العودة إلى الموقع</a>
+  </main>
+  <script>
+    setTimeout(function () { window.location.replace('/vintagewatch/'); }, 5000);
+  </script>
+</body>
+</html>

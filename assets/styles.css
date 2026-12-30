@@ -598,6 +598,12 @@ a { color: inherit; }
 .sort-box select:focus { border-color: var(--gold); }
 .sort-box select option { background: #14110d; color: var(--text); }
 
+.catalog-count {
+  margin: -10px 0 20px;
+  color: var(--muted-2);
+  font-size: 0.84rem;
+}
+
 /* ---------- Watch grid & cards ---------- */
 .watch-grid {
   display: grid;
@@ -1239,6 +1245,23 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
 .m-specs dd { margin: 0; font-size: 0.9rem; color: var(--text); }
 .m-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.95; margin: 0 0 22px; white-space: pre-line; }
 .m-cta { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.m-share {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(200, 164, 92, 0.06);
+  color: var(--gold-2);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.m-share:hover { background: rgba(200, 164, 92, 0.16); border-color: var(--gold); }
 .m-note { margin: 0; color: var(--muted-2); font-size: 0.84rem; line-height: 1.75; }
 .m-sold-note {
   padding: 14px 16px;
@@ -1314,6 +1337,33 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
 .m-cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .m-cta-row .btn { flex: 1 1 170px; }
 .m-cta-row .btn-ig { color: #f6dde3; border-color: rgba(226, 150, 170, 0.45); background: rgba(214, 130, 150, 0.1); box-shadow: none; }
+
+.to-top {
+  position: fixed;
+  left: 16px;
+  bottom: 22px;
+  z-index: 74;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(18, 14, 11, 0.92);
+  color: var(--gold-2);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: background 0.2s, color 0.2s, transform 0.2s, border-color 0.2s;
+}
+.to-top:hover {
+  background: linear-gradient(135deg, #e7cd97, #c8a45c 60%, #b08a45);
+  border-color: transparent;
+  color: #1a140c;
+  transform: translateY(-3px);
+}
 
 /* ---------- Toast ---------- */
 .toast {
@@ -1570,7 +1620,8 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .admin-hint { margin: 0; color: var(--muted-2); font-size: 0.85rem; line-height: 1.7; }
 
-.admin-search { margin-bottom: 16px; }
+.admin-search { margin-bottom: 14px; }
+.admin-gender-chips { margin-bottom: 16px; }
 .admin-search input {
   width: 100%;
   height: 46px;
@@ -1937,6 +1988,7 @@ a.ai-val:hover { text-decoration: underline; text-underline-offset: 4px; }
   .float-btn { width: 44px; height: 44px; }
   .float-btn svg { width: 22px; height: 22px; }
   .float-btn span { display: none; }
+  .to-top { left: 10px; bottom: 16px; width: 40px; height: 40px; }
   .watch-foot { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 10px; }
   .watch-price { font-size: 0.88rem; }
   .watch-price.is-ask { font-size: 0.76rem; }

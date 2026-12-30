@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://0s10s.github.io/vintagewatch/sitemap.xml
