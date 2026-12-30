@@ -1,0 +1,21 @@
+name: Deploy v6 bundle
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply bundle
+        run: |
+          set -e
+          curl -fsSL -o /tmp/bundle.tar.gz "https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/deploy/v6.tar.gz"
+          tar -xzf /tmp/bundle.tar.gz -C .
+          git config user.name "Vintage Watch Deploy"
+          git config user.email "deploy@vintagewatch.site"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to deploy"; exit 0; fi
+          git commit -m "feat: remove game; detailed vintage clock with always-on tick sound"
+          git push
