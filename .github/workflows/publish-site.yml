@@ -1,0 +1,30 @@
+name: Publish site bundle
+on:
+  push:
+    paths:
+      - '.deploy/trigger.txt'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download bundle
+        run: |
+          curl -fsSL -o /tmp/site.tar.gz "https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/deploy/site-v2.tar.gz"
+          tar -xzf /tmp/site.tar.gz -C .
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rf --ignore-unmatch .github/workflows/publish-site.yml .deploy
+          git add -A
+          git commit -m "Update site with Supabase Auth protection"
+          git push
+      - name: Request Pages build
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/0s10s/vintagewatch/pages/builds" || true
