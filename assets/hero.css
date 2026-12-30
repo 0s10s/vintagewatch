@@ -164,7 +164,7 @@
 }
 .clock {
   position: relative;
-  width: min(410px, 78vw);
+  width: min(440px, 78vw);
   aspect-ratio: 1 / 1;
   filter: drop-shadow(0 34px 52px rgba(0, 0, 0, 0.62));
   -webkit-user-select: none;
@@ -179,74 +179,15 @@
 }
 .clock-second { transition-duration: 0.3s; }
 
-.game-target { cursor: pointer; }
-.game-target .gt-hit { fill: rgba(0, 0, 0, 0); }
-.game-target .gt-halo {
-  fill: rgba(240, 207, 139, 0.4);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gtHalo 1.05s ease-out infinite;
-  pointer-events: none;
-}
-.game-target .gt-ring { fill: none; stroke: #c8a45c; stroke-width: 2.4; pointer-events: none; }
-.game-target .gt-core {
-  fill: url(#clTarget);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gtCore 0.9s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@keyframes gtHalo {
-  0% { transform: scale(0.65); opacity: 0.9; }
-  100% { transform: scale(1.75); opacity: 0; }
-}
-@keyframes gtCore {
-  from { transform: scale(1); }
-  to { transform: scale(1.12); }
 }
 
-.clock-hud {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: rgba(15, 12, 9, 0.8);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
-}
-.hud-item {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px 14px;
-  border-radius: 10px;
-  background: rgba(200, 164, 92, 0.07);
-}
-.hud-label { font-size: 0.74rem; color: var(--muted); }
-.hud-item strong {
-  font-family: var(--font-latin);
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--gold-2);
-  line-height: 1.2;
-  min-width: 1.2em;
-  text-align: center;
-  direction: ltr;
-}
-.hud-unit { font-size: 0.72rem; color: var(--muted-2); }
-.clock-status {
+.clock-note {
   margin: 0;
-  min-height: 1.8em;
-  max-width: 40ch;
   text-align: center;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   line-height: 1.75;
 }
-.clock-status.is-ok { color: var(--gold-2); }
 .clock-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .clock-sound .clock-snd-on { display: none; }
 .clock-sound[aria-pressed="true"] .clock-snd-on { display: inline-block; }
@@ -288,9 +229,5 @@
   .hero-stats dd { font-size: 1.65rem; }
   .hero-stats dt { font-size: 0.74rem; }
   .clock { width: min(320px, 82vw); }
-  .clock-hud { width: 100%; max-width: 340px; justify-content: space-between; }
-  .hud-item { flex: 1 1 0; justify-content: center; padding: 5px 6px; }
-  .clock-status { font-size: 0.84rem; }
-  .clock-ctl { width: 100%; max-width: 340px; }
-  .clock-ctl .btn { flex: 1 1 100%; }
+  .clock-ctl .btn { flex: 0 1 auto; }
 }

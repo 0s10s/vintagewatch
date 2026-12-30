@@ -40,7 +40,7 @@
   <link rel="preload" as="image" href="https://etudyftiwsfacmwoqwkn.supabase.co/storage/v1/object/public/watch-images/site/hero.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:wght@500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css?v=4">
-  <link rel="stylesheet" href="assets/hero.css?v=5">
+  <link rel="stylesheet" href="assets/hero.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#catalog">تخطَّ إلى الساعات</a>
@@ -101,7 +101,7 @@
           <p class="eyebrow">فينتج · أنتيكة · بالة · كوبي ماستر</p>
           <h1>ساعاتٌ تحمل <span class="gold-text">حكايات الزمن</span></h1>
           <p class="hero-lead" id="heroTagline">ساعات فينتج وأنتيكة مختارة بعناية</p>
-          <p class="hero-sub">صور حقيقية وتفاصيل واضحة لكل قطعة، وجرّب <strong>صيّاد الزمن</strong>: لعبة داخل الساعة في بداية الصفحة.</p>
+          <p class="hero-sub">صور حقيقية وتفاصيل واضحة لكل قطعة، وساعة كبيرة في الأعلى تعرض وقتك الحقيقي.</p>
           <div class="hero-actions">
             <a class="btn btn-gold" href="#catalog">
               تصفّح المجموعة
@@ -121,104 +121,129 @@
 
         <div class="hero-stage" id="clockStage">
           <div class="clock" id="heroClock">
-            <svg class="clock-svg" viewBox="0 0 400 400" role="img" aria-label="ساعة فينتج تفاعلية — لعبة صيّاد الزمن">
+            <svg class="clock-svg" viewBox="0 0 400 400" role="img" aria-label="ساعة فينتج ووتش">
               <defs>
-                <radialGradient id="clDial" cx="42%" cy="34%" r="78%">
-                  <stop offset="0%" stop-color="#fcf4e3"/>
-                  <stop offset="52%" stop-color="#eddfc4"/>
-                  <stop offset="100%" stop-color="#c9b38a"/>
+                <radialGradient id="clDial" cx="42%" cy="33%" r="80%">
+                  <stop offset="0%" stop-color="#fdf6e7"/>
+                  <stop offset="48%" stop-color="#efe2c8"/>
+                  <stop offset="100%" stop-color="#c6ae83"/>
                 </radialGradient>
                 <linearGradient id="clBezel" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#f4dfad"/>
-                  <stop offset="34%" stop-color="#c8a45c"/>
-                  <stop offset="66%" stop-color="#8a6a33"/>
-                  <stop offset="100%" stop-color="#ecd39e"/>
+                  <stop offset="0%" stop-color="#f6e3b4"/>
+                  <stop offset="30%" stop-color="#d0ad66"/>
+                  <stop offset="58%" stop-color="#8a6a33"/>
+                  <stop offset="82%" stop-color="#d9bd82"/>
+                  <stop offset="100%" stop-color="#f1d9a5"/>
                 </linearGradient>
                 <linearGradient id="clCase" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#42362a"/>
-                  <stop offset="50%" stop-color="#1b150f"/>
-                  <stop offset="100%" stop-color="#0d0a07"/>
+                  <stop offset="0%" stop-color="#4a3c2e"/>
+                  <stop offset="48%" stop-color="#1d1610"/>
+                  <stop offset="100%" stop-color="#0c0906"/>
                 </linearGradient>
-                <radialGradient id="clTarget" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#fff7e2"/>
-                  <stop offset="46%" stop-color="#f0cf8b"/>
-                  <stop offset="100%" stop-color="#c8a45c"/>
+                <linearGradient id="clStrap" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1d120b"/>
+                  <stop offset="22%" stop-color="#3f2918"/>
+                  <stop offset="50%" stop-color="#573923"/>
+                  <stop offset="78%" stop-color="#3a2516"/>
+                  <stop offset="100%" stop-color="#190f09"/>
+                </linearGradient>
+                <radialGradient id="clGlass" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+                  <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
                 </radialGradient>
-                <clipPath id="clDialClip"><circle cx="200" cy="206" r="162"/></clipPath>
+                <clipPath id="clDialClip"><circle cx="200" cy="206" r="155"/></clipPath>
               </defs>
 
-              <!-- التاج -->
-              <rect x="180" y="2" width="40" height="24" rx="7" fill="url(#clBezel)"/>
-              <path d="M188 6v16M196 6v16M204 6v16M212 6v16" stroke="rgba(45,32,14,.5)" stroke-width="2"/>
+              <!-- السوار الجلدي -->
+              <rect x="128" y="0" width="144" height="70" rx="9" fill="url(#clStrap)"/>
+              <path d="M139 4V44M261 4V44" stroke="rgba(235,205,155,.32)" stroke-width="1.5" stroke-dasharray="5 6" fill="none"/>
+              <rect x="128" y="330" width="144" height="70" rx="9" fill="url(#clStrap)"/>
+              <path d="M139 356V396M261 356V396" stroke="rgba(235,205,155,.32)" stroke-width="1.5" stroke-dasharray="5 6" fill="none"/>
+              <!-- حلقات التثبيت -->
+              <rect x="110" y="34" width="180" height="18" rx="9" fill="url(#clCase)" stroke="url(#clBezel)" stroke-width="1.2"/>
+              <rect x="110" y="352" width="180" height="18" rx="9" fill="url(#clCase)" stroke="url(#clBezel)" stroke-width="1.2"/>
 
-              <!-- العلبة والإطار -->
-              <circle cx="200" cy="206" r="190" fill="url(#clCase)"/>
-              <circle cx="200" cy="206" r="187" fill="url(#clBezel)"/>
-              <circle cx="200" cy="206" r="172" fill="#2b2218"/>
-              <circle cx="200" cy="206" r="164" fill="url(#clDial)"/>
-              <circle cx="200" cy="206" r="162" fill="none" stroke="rgba(60,44,22,.35)" stroke-width="2"/>
+              <!-- التاج (على الجانب) -->
+              <rect x="366" y="194" width="16" height="24" rx="5" fill="#8a6a33"/>
+              <rect x="378" y="187" width="18" height="38" rx="6" fill="url(#clBezel)"/>
+              <path d="M378 195h18M378 203h18M378 211h18M378 219h18" stroke="rgba(45,32,14,.5)" stroke-width="1.6"/>
 
-              <!-- حلقة مؤقت اللعبة -->
-              <circle id="clockTimeRing" cx="200" cy="206" r="187" fill="none" stroke="#fff0cc" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 200 206)" opacity="0" style="pointer-events:none"/>
+              <!-- العلبة -->
+              <circle cx="200" cy="206" r="180" fill="url(#clCase)"/>
+              <circle cx="200" cy="206" r="180" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2"/>
+              <circle cx="200" cy="206" r="176" fill="url(#clBezel)"/>
+              <circle cx="200" cy="206" r="168" fill="none" stroke="rgba(255,240,200,.4)" stroke-width="1.4"/>
+              <circle cx="200" cy="206" r="160" fill="#2b2218"/>
+              <circle cx="200" cy="206" r="155" fill="url(#clDial)"/>
+              <circle cx="200" cy="206" r="153.5" fill="none" stroke="rgba(60,44,22,.4)" stroke-width="2"/>
+
+              <!-- زخرفة المينا -->
+              <circle cx="200" cy="206" r="132" fill="none" stroke="rgba(90,74,51,.28)" stroke-width="1"/>
+              <circle cx="200" cy="206" r="62" fill="none" stroke="rgba(120,95,55,.16)" stroke-width="1.4"/>
+              <circle cx="200" cy="206" r="34" fill="none" stroke="rgba(120,95,55,.14)" stroke-width="1.2"/>
 
               <!-- تدريجات الدقائق (تُرسم بالسكربت) -->
               <g id="clockTicks"></g>
 
               <!-- الأرقام -->
-              <g fill="#2e2418" font-family="Amiri, 'Times New Roman', serif" font-weight="700" font-size="31" text-anchor="middle" dominant-baseline="central">
-                <text x="200" y="82">12</text>
-                <text x="324" y="206">3</text>
-                <text x="200" y="330">6</text>
-                <text x="76" y="206">9</text>
+              <g fill="#2e2418" font-family="Amiri, 'Times New Roman', serif" font-weight="700" font-size="30" text-anchor="middle" dominant-baseline="central">
+                <text x="200" y="88">12</text>
+                <text x="318" y="206">3</text>
+                <text x="200" y="324">6</text>
+                <text x="82" y="206">9</text>
               </g>
 
-              <!-- مسار اللعبة -->
-              <circle cx="200" cy="206" r="96" fill="none" stroke="rgba(90,74,51,.38)" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round"/>
+              <!-- اسم المتجر على المينا -->
+              <text x="200" y="132" text-anchor="middle" fill="#6a583c" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="14" letter-spacing="3">VINTAGE WATCH</text>
+              <text x="200" y="150" text-anchor="middle" fill="#7d6848" font-family="Amiri, 'Times New Roman', serif" font-size="12.5">فينتج ووتش</text>
+
+              <!-- نافذة التاريخ -->
+              <rect x="268" y="193" width="32" height="26" rx="5" fill="url(#clBezel)"/>
+              <rect x="270.5" y="195.5" width="27" height="21" rx="3.5" fill="#f9f2e2" stroke="rgba(60,44,22,.3)" stroke-width="0.8"/>
+              <text id="clockDate" x="284" y="206.4" text-anchor="middle" dominant-baseline="central" fill="#2b2116" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="16" direction="ltr">1</text>
 
               <!-- لمعة الزجاج -->
               <g clip-path="url(#clDialClip)" style="pointer-events:none">
-                <ellipse cx="146" cy="112" rx="92" ry="44" fill="#ffffff" opacity="0.16" transform="rotate(-27 146 112)"/>
+                <ellipse cx="146" cy="112" rx="90" ry="42" fill="#ffffff" opacity="0.17" transform="rotate(-27 146 112)"/>
+                <ellipse cx="258" cy="300" rx="52" ry="18" fill="#ffffff" opacity="0.07" transform="rotate(-27 258 300)"/>
+                <circle cx="200" cy="206" r="155" fill="url(#clGlass)"/>
               </g>
 
               <!-- العقارب -->
               <g class="clock-hand" id="clockHour">
-                <rect x="194.5" y="134" width="11" height="84" rx="5.5" fill="#2b2116"/>
-                <rect x="197.2" y="140" width="5.6" height="64" rx="2.8" fill="#d8b573" opacity="0.6"/>
+                <rect x="194.5" y="140" width="11" height="80" rx="5.5" fill="#2b2116"/>
+                <rect x="197.2" y="146" width="5.6" height="60" rx="2.8" fill="#d8b573" opacity="0.6"/>
+                <circle cx="200" cy="146" r="3.4" fill="#c8a45c"/>
               </g>
               <g class="clock-hand" id="clockMin">
-                <rect x="196.6" y="88" width="6.8" height="130" rx="3.4" fill="#2b2116"/>
-                <rect x="198.3" y="94" width="3.4" height="108" rx="1.7" fill="#d8b573" opacity="0.6"/>
+                <rect x="196.6" y="96" width="6.8" height="124" rx="3.4" fill="#2b2116"/>
+                <rect x="198.3" y="102" width="3.4" height="102" rx="1.7" fill="#d8b573" opacity="0.6"/>
+                <circle cx="200" cy="102" r="2.6" fill="#c8a45c"/>
               </g>
               <g class="clock-hand clock-second" id="clockSec">
-                <rect x="198.3" y="72" width="3.4" height="164" rx="1.7" fill="#b0432f"/>
-                <circle cx="200" cy="242" r="7" fill="#b0432f"/>
+                <rect x="198.3" y="82" width="3.4" height="158" rx="1.7" fill="#b0432f"/>
+                <circle cx="200" cy="240" r="6.5" fill="#b0432f"/>
+                <circle cx="200" cy="82" r="2.4" fill="#b0432f"/>
               </g>
 
               <!-- قبعة المركز -->
               <circle cx="200" cy="206" r="10" fill="url(#clBezel)"/>
               <circle cx="200" cy="206" r="3.6" fill="#2b2116"/>
-
-              <!-- النقطة الذهبية للعبة -->
-              <g id="clockGameLayer"></g>
             </svg>
           </div>
 
-          <div class="clock-hud" aria-live="polite">
-            <span class="hud-item"><span class="hud-label">النقاط</span><strong id="hudScore">0</strong></span>
-            <span class="hud-item"><span class="hud-label">الوقت</span><strong id="hudTime">30</strong><span class="hud-unit">ث</span></span>
-            <span class="hud-item"><span class="hud-label">الأفضل</span><strong id="hudBest">0</strong></span>
-          </div>
-          <p class="clock-status" id="clockStatus">اضغط على النقطة الذهبية حول الساعة قبل أن تختفي.</p>
+          <p class="clock-note">ساعة فينتج ووتش — تعرض وقتك الحقيقي</p>
           <div class="clock-ctl">
-            <button class="btn btn-gold btn-sm" id="gameBtn" type="button">ابدأ صيّاد الزمن</button>
-            <button class="btn btn-ghost btn-sm clock-sound" id="soundBtn" type="button" aria-pressed="false">
+            <button class="btn btn-ghost btn-sm clock-sound" id="soundBtn" type="button" aria-pressed="true">
               <svg class="clock-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
               <svg class="clock-snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
-              <span id="soundLabel">صوت الجكجكة: مغلق</span>
+              <span id="soundLabel">صوت الجكجكة: مفتوح</span>
             </button>
           </div>
         </div>
       </div>
+
       <a class="hero-scroll" href="#categories" aria-label="انزل إلى الأقسام">
         <span></span>
       </a>
@@ -442,7 +467,7 @@
 
   <script src="assets/config.js?v=5"></script>
   <script src="assets/app.js?v=5"></script>
-  <script src="assets/clock.js?v=5"></script>
+  <script src="assets/clock.js?v=6"></script>
   <script src="assets/admin.js?v=5"></script>
 </body>
 </html>
